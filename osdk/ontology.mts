@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,292 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objSonpoAssociationRule = defineObject({
-  apiName: "SonpoAssociationRule",
-  displayName: "Association Rule",
-  pluralDisplayName: "Association Rules",
-  description: "A single self-regulatory rule published by the General Insurance Association of Japan, covering conduct standards, underwriting guidelines, or claims-handling norms within ISIC 651",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objAssoc6512JpnSonpoSchemeEntry = defineObject({
+  apiName: "Assoc6512JpnSonpoSchemeEntry",
+  displayName: "ASSOC-6512-JPN-SONPO Scheme Entry",
+  pluralDisplayName: "ASSOC-6512-JPN-SONPO Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ASSOC-6512-JPN-SONPO).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    ruleCode: str(),
-    ruleTitle: str(),
-    ruleCategory: str(),
-    effectiveDate: ts(),
-    revisionCount: int(),
-    isCurrentlyActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSonpoMemberOrganization = defineObject({
-  apiName: "SonpoMemberOrganization",
-  displayName: "Member Organization",
-  pluralDisplayName: "Member Organizations",
-  description: "An insurance company or entity that is a member of the General Insurance Association of Japan and is subject to its self-regulatory rules.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc6512JpnSonpoConceptNode = defineObject({
+  apiName: "Assoc6512JpnSonpoConceptNode",
+  displayName: "ASSOC-6512-JPN-SONPO Concept Node",
+  pluralDisplayName: "ASSOC-6512-JPN-SONPO Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    organizationName: str(),
-    membershipType: str(),
-    admissionDate: ts(),
-    isAdmitted: bool(),
-    complianceScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSonpoSpecBasis = defineObject({
-  apiName: "SonpoSpecBasis",
-  displayName: "Spec Basis",
-  pluralDisplayName: "Spec Basises",
-  description: "A formal specification basis record that establishes whether an association or member has a valid spec-basis for rule applicability. Enforces the fail-closed principle: no spec-bas",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc6512JpnSonpoCrosswalkEdge = defineObject({
+  apiName: "Assoc6512JpnSonpoCrosswalkEdge",
+  displayName: "ASSOC-6512-JPN-SONPO Crosswalk Edge",
+  pluralDisplayName: "ASSOC-6512-JPN-SONPO Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ASSOC-6512-JPN-SONPO concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    specBasisCode: str(),
-    basisDescription: str(),
-    isExplicitlyAdmitted: bool(),
-    admissionTimestamp: ts(),
-    sourceAuthority: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSonpoAuditLedgerEntry = defineObject({
-  apiName: "SonpoAuditLedgerEntry",
-  displayName: "Audit Ledger Entry",
-  pluralDisplayName: "Audit Ledger Entrys",
-  description: "An immutable audit record capturing a change or verification event in the rule catalog, ensuring traceability and regulatory transparency.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc6512JpnSonpoReceipt = defineObject({
+  apiName: "Assoc6512JpnSonpoReceipt",
+  displayName: "ASSOC-6512-JPN-SONPO Yataverse Receipt",
+  pluralDisplayName: "ASSOC-6512-JPN-SONPO Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ASSOC-6512-JPN-SONPO.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    eventTimestamp: ts(),
-    eventType: str(),
-    actorIdentifier: str(),
-    isVerified: bool(),
-    ledgerSequence: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSonpoIscVerticalLink = defineObject({
-  apiName: "SonpoIscVerticalLink",
-  displayName: "ISIC Vertical Link",
-  pluralDisplayName: "ISIC Vertical Links",
-  description: "A link record connecting a rule or member to the ISIC 6512 non-life insurance vertical within the cloud-itonami compliance-intelligence framework.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    isicCode: str(),
-    verticalName: str(),
-    iso3166Code: str(),
-    linkEstablishedDate: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSonpoComplianceFact = defineObject({
-  apiName: "SonpoComplianceFact",
-  displayName: "Compliance Fact",
-  pluralDisplayName: "Compliance Facts",
-  description: "A derived compliance fact produced by the association_facts.kotoba catalog authority, representing a verified factual assertion about rule applicability or member status.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    factStatement: str(),
-    factConfidence: dbl(),
-    derivationTimestamp: ts(),
-    isFailClosed: bool(),
-    sourceTxRef: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkMemberSubjectToRules = defineLink({
-  apiName: "memberSubjectToRules",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objSonpoMemberOrganization,
+    object: objAssoc6512JpnSonpoSchemeEntry,
     metadata: {
-      apiName: "applicableRules",
-      displayName: "applicableRules",
-      pluralDisplayName: "applicableRules",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSonpoAssociationRule,
+    object: objAssoc6512JpnSonpoConceptNode,
     metadata: {
-      apiName: "subjectMembers",
-      displayName: "subjectMembers",
-      pluralDisplayName: "subjectMembers",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRuleRequiresSpecBasis = defineLink({
-  apiName: "ruleRequiresSpecBasis",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objSonpoAssociationRule,
+    object: objAssoc6512JpnSonpoConceptNode,
     metadata: {
-      apiName: "requiredSpecBases",
-      displayName: "requiredSpecBases",
-      pluralDisplayName: "requiredSpecBases",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSonpoSpecBasis,
+    object: objAssoc6512JpnSonpoCrosswalkEdge,
     metadata: {
-      apiName: "supportingRules",
-      displayName: "supportingRules",
-      pluralDisplayName: "supportingRules",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkAuditLedgerTracksEntity = defineLink({
-  apiName: "auditLedgerTracksEntity",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objSonpoAuditLedgerEntry,
+    object: objAssoc6512JpnSonpoSchemeEntry,
     metadata: {
-      apiName: "trackedRules",
-      displayName: "trackedRules",
-      pluralDisplayName: "trackedRules",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSonpoAssociationRule,
+    object: objAssoc6512JpnSonpoReceipt,
     metadata: {
-      apiName: "auditEntries",
-      displayName: "auditEntries",
-      pluralDisplayName: "auditEntries",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkVerticalLinkCoversMember = defineLink({
-  apiName: "verticalLinkCoversMember",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "assoc6512JpnSonpoToRepositoryAnchor",
   one: {
-    object: objSonpoIscVerticalLink,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "coveredMembers",
-      displayName: "coveredMembers",
-      pluralDisplayName: "coveredMembers",
+      apiName: "assoc6512JpnSonpoGovernedRecords",
+      displayName: "assoc6512JpnSonpoGovernedRecords",
+      pluralDisplayName: "assoc6512JpnSonpoGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSonpoMemberOrganization,
+    object: objAssoc6512JpnSonpoSchemeEntry,
     metadata: {
-      apiName: "verticalLinks",
-      displayName: "verticalLinks",
-      pluralDisplayName: "verticalLinks",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkComplianceFactDerivedFromRule = defineLink({
-  apiName: "complianceFactDerivedFromRule",
+export const linkToCanonicalParent = defineLink({
+  apiName: "assoc6512JpnSonpoToCanonicalParent",
   one: {
-    object: objSonpoComplianceFact,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "sourceRules",
-      displayName: "sourceRules",
-      pluralDisplayName: "sourceRules",
+      apiName: "assoc6512JpnSonpoSchemeItems",
+      displayName: "assoc6512JpnSonpoSchemeItems",
+      pluralDisplayName: "assoc6512JpnSonpoSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSonpoAssociationRule,
+    object: objAssoc6512JpnSonpoSchemeEntry,
     metadata: {
-      apiName: "derivedFacts",
-      displayName: "derivedFacts",
-      pluralDisplayName: "derivedFacts",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionAdmitSpecBasis = defineCreateObjectAction({
-  objectType: objSonpoSpecBasis,
-  apiName: "admit-spec-basis",
-  displayName: "Admit Spec Basis",
-  description: "Explicitly admits a specification basis for a member or association, enforcing the fail-closed principle that no spec-basis exists unless explicitly admitted.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objAssoc6512JpnSonpoSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ASSOC-6512-JPN-SONPO scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    specBasisCode: reqStr(),
-    basisDescription: reqStr(),
-    isExplicitlyAdmitted: reqBool(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -323,17 +363,17 @@ export const actionAdmitSpecBasis = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterAuditEntry = defineCreateObjectAction({
-  objectType: objSonpoAuditLedgerEntry,
-  apiName: "register-audit-entry",
-  displayName: "Register Audit Entry",
-  description: "Appends an immutable audit ledger entry recording a catalog change or verification event for regulatory transparency.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objAssoc6512JpnSonpoConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ASSOC-6512-JPN-SONPO concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    eventTimestamp: reqTs(),
-    eventType: reqStr(),
-    actorIdentifier: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -342,55 +382,17 @@ export const actionRegisterAuditEntry = defineCreateObjectAction({
   },
 });
 
-export const actionActivateMemberMembership = defineCreateObjectAction({
-  objectType: objSonpoMemberOrganization,
-  apiName: "activate-member-membership",
-  displayName: "Activate Member Membership",
-  description: "Sets a member organization as explicitly admitted with isAdmitted=true, establishing its eligibility for rule applicability.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objAssoc6512JpnSonpoCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ASSOC-6512-JPN-SONPO.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    organizationName: reqStr(),
-    membershipType: reqStr(),
-    admissionDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEstablishVerticalLink = defineCreateObjectAction({
-  objectType: objSonpoIscVerticalLink,
-  apiName: "establish-vertical-link",
-  displayName: "Establish ISIC Vertical Link",
-  description: "Creates or updates a link connecting a member or rule to the ISIC 6512 non-life insurance vertical within the compliance-intelligence framework.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    isicCode: reqStr(),
-    verticalName: reqStr(),
-    iso3166Code: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeriveComplianceFact = defineCreateObjectAction({
-  objectType: objSonpoComplianceFact,
-  apiName: "derive-compliance-fact",
-  displayName: "Derive Compliance Fact",
-  description: "Produces a new compliance fact from the association_facts.kotoba catalog authority, with fail-closed semantics ensuring no fact is fabricated.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    factStatement: reqStr(),
-    factConfidence: reqDbl(),
-    derivationTimestamp: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
